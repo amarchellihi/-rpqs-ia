@@ -145,16 +145,47 @@ def evaluer_backend(backend: str, documents: list[Path], verite: dict[str, dict[
     return c
 
 
-def tableau_markdown(resultats: dict[str, Compteurs]) -> str:
+def vers_dict(c: Compteurs, mesure_le: str) -> dict:
+    return {
+        "rappel": round(c.rappel, 4),
+        "precision": round(c.precision, 4),
+        "f1": round(c.f1, 4),
+        "attendus": c.attendus,
+        "justes": c.trouves_justes,
+        "faux": c.trouves_faux,
+        "manquants": c.manquants,
+        "inventions": c.inventions,
+        "taux_citation": round(c.taux_citation, 4),
+        "secondes_par_document": round(c.secondes_par_document, 3),
+        "echecs_parsing": c.echecs_parsing,
+        "rejets_bornes": c.rejets,
+        "mesure_le": mesure_le,
+    }
+
+
+def fusionner(anciens: dict, nouveaux: dict) -> dict:
+    """Conserve les moteurs mesures lors des passages precedents.
+
+    Sans cette fusion, evaluer un seul moteur effacerait du fichier de
+    resultats tous les autres : le tableau publie ne correspondrait plus a ce
+    que le depot contient. Un moteur re-mesure est remplace par sa valeur la
+    plus recente.
+    """
+    fusion = dict(anciens)
+    fusion.update(nouveaux)
+    return fusion
+
+
+def tableau_markdown(resultats: dict[str, dict]) -> str:
     lignes = [
-        "| Backend | Rappel | Precision | F1 | Erreurs | Inventions | Citations verifiees | s/doc |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Moteur | Rappel | Precision | F1 | Erreurs | Inventions | Citations verifiees | s/doc | Mesure le |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
-    for nom, c in sorted(resultats.items(), key=lambda kv: -kv[1].f1):
+    for nom, r in sorted(resultats.items(), key=lambda kv: -kv[1]["f1"]):
         lignes.append(
-            f"| `{nom}` | {c.rappel:.1%} | {c.precision:.1%} | {c.f1:.1%} | "
-            f"{c.trouves_faux} | {c.inventions} | {c.taux_citation:.0%} | "
-            f"{c.secondes_par_document:.1f} |"
+            f"| `{nom}` | {r['rappel']:.1%} | {r['precision']:.1%} | {r['f1']:.1%} | "
+            f"{r['faux']} | {r['inventions']} | {r['taux_citation']:.0%} | "
+            f"{r['secondes_par_document']:.1f} | {r.get('mesure_le', '?')} |"
         )
     return "\n".join(lignes)
 
@@ -165,6 +196,11 @@ def main() -> int:
     p.add_argument("--corpus", default=str(RACINE / "data" / "samples"))
     p.add_argument("--verite", default=str(RACINE / "data" / "referentiel" / "verite_terrain.csv"))
     p.add_argument("--sortie", default=str(RACINE / "eval" / "results"))
+    p.add_argument(
+        "--remplacer",
+        action="store_true",
+        help="repart de zero au lieu de completer les resultats deja mesures",
+    )
     args = p.parse_args()
 
     cible = Path(args.corpus)
@@ -190,40 +226,34 @@ def main() -> int:
 
     dossier = Path(args.sortie)
     dossier.mkdir(parents=True, exist_ok=True)
-    tableau = tableau_markdown(resultats)
+    aujourdhui = date.today().isoformat()
+
+    anciens: dict = {}
+    chemin_json = dossier / "benchmark.json"
+    if chemin_json.exists() and not args.remplacer:
+        try:
+            anciens = json.loads(chemin_json.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            print(f"  !! {chemin_json} illisible, il sera remplace")
+    nouveaux = {nom: vers_dict(c, aujourdhui) for nom, c in resultats.items()}
+    fusion = fusionner(anciens, nouveaux)
+    conserves = [nom for nom in fusion if nom not in nouveaux]
+    if conserves:
+        print(f"Moteurs conserves d'un passage precedent : {', '.join(conserves)}")
+
+    tableau = tableau_markdown(fusion)
     (dossier / "benchmark.md").write_text(
         f"# Benchmark d'extraction RPQS\n\n"
         f"*{len(documents)} documents · "
-        f"{sum(len(v) for v in verite.values())} valeurs attendues · "
-        f"{date.today().isoformat()}*\n\n{tableau}\n\n"
+        f"{sum(len(v) for v in verite.values())} valeurs attendues*\n\n{tableau}\n\n"
         f"Rappel : part des valeurs attendues retrouvees. Precision : part des valeurs produites "
-        f"qui sont justes. Inventions : valeurs produites pour un indicateur absent du rapport.\n",
+        f"qui sont justes. Inventions : valeurs produites pour un indicateur absent du rapport.\n\n"
+        f"Chaque ligne vient d'un passage distinct, a la date indiquee : relancer l'evaluation sur "
+        f"un seul moteur met sa ligne a jour et laisse les autres en place (`--remplacer` repart "
+        f"de zero).\n",
         encoding="utf-8",
     )
-    (dossier / "benchmark.json").write_text(
-        json.dumps(
-            {
-                nom: {
-                    "rappel": round(c.rappel, 4),
-                    "precision": round(c.precision, 4),
-                    "f1": round(c.f1, 4),
-                    "attendus": c.attendus,
-                    "justes": c.trouves_justes,
-                    "faux": c.trouves_faux,
-                    "manquants": c.manquants,
-                    "inventions": c.inventions,
-                    "taux_citation": round(c.taux_citation, 4),
-                    "secondes_par_document": round(c.secondes_par_document, 3),
-                    "echecs_parsing": c.echecs_parsing,
-                    "rejets_bornes": c.rejets,
-                }
-                for nom, c in resultats.items()
-            },
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    chemin_json.write_text(json.dumps(fusion, ensure_ascii=False, indent=2), encoding="utf-8")
     with (dossier / "erreurs.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["backend", "document", "code", "statut", "attendu", "produit"])

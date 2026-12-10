@@ -11,7 +11,53 @@
     "taux_citation": 1.0,
     "secondes_par_document": 0.001,
     "echecs_parsing": 0,
-    "rejets_bornes": 0
+    "rejets_bornes": 0,
+    "mesure_le": "2026-12-10"
+  },
+  "openrouter:mistralai/ministral-8b-2512": {
+    "rappel": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "attendus": 88,
+    "justes": 88,
+    "faux": 0,
+    "manquants": 0,
+    "inventions": 0,
+    "taux_citation": 1.0,
+    "secondes_par_document": 10.475,
+    "echecs_parsing": 0,
+    "rejets_bornes": 0,
+    "mesure_le": "2026-12-10"
+  },
+  "openrouter:qwen/qwen3-30b-a3b-instruct-2507": {
+    "rappel": 1.0,
+    "precision": 0.8713,
+    "f1": 0.9312,
+    "attendus": 88,
+    "justes": 88,
+    "faux": 0,
+    "manquants": 0,
+    "inventions": 13,
+    "taux_citation": 0.8812,
+    "secondes_par_document": 23.395,
+    "echecs_parsing": 0,
+    "rejets_bornes": 1,
+    "mesure_le": "2026-12-10"
+  },
+  "openrouter:openai/gpt-oss-20b": {
+    "rappel": 0.9318,
+    "precision": 1.0,
+    "f1": 0.9647,
+    "attendus": 88,
+    "justes": 82,
+    "faux": 0,
+    "manquants": 6,
+    "inventions": 0,
+    "taux_citation": 1.0,
+    "secondes_par_document": 12.961,
+    "echecs_parsing": 0,
+    "rejets_bornes": 0,
+    "mesure_le": "2026-12-10"
   },
   "ollama:ministral-3:8b": {
     "rappel": 0.9886,
@@ -25,6 +71,7 @@
     "taux_citation": 1.0,
     "secondes_par_document": 53.259,
     "echecs_parsing": 0,
-    "rejets_bornes": 0
+    "rejets_bornes": 0,
+    "mesure_le": "2026-12-10"
   }
 }
