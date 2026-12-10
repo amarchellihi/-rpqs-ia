@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SIVOM de la Haute Vallee</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         max-width: 50rem; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.55; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid currentColor;
+        padding-bottom: .25rem; opacity: .9; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; margin: .5rem 0 1rem; }
+  th, td { border-bottom: 1px solid rgba(128,128,128,.35); padding: .35rem .5rem; text-align: left; }
+  th { font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .meta { font-size: .82rem; opacity: .7; }
+  .avert { font-size: .85rem; border-left: 3px solid #c47f17; padding: .5rem .75rem;
+            background: rgba(196,127,23,.08); margin: 1rem 0; }
+  .bloquant { color: #b3261e; font-weight: 600; }
+  .a_verifier { color: #c47f17; font-weight: 600; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>Fiche de diagnostic — SIVOM de la Haute Vallee</h1>
+<p class="meta">Source : RPQS_sivom-haute-vallee_2024.pdf · extraction : regles:regex · fiche produite le 2026-12-10</p>
+<p class="avert">Document de travail. Chaque valeur renvoie a la page du rapport source ; les chiffres destines a un livrable client doivent etre valides a la source.</p>
+<h2>Synthese</h2>
+<ul>
+<li>SIVOM de la Haute Vallee (exercice 2024) : 3 240 habitants desservis, competence eau potable, gestion en regie.</li>
+<li>Le rendement du reseau est inferieur au rendement seuil du decret 2012-97 : un plan d&#x27;actions de reduction des pertes est attendu.</li>
+<li>Points faibles face aux services comparables : rendement du reseau (58,7), connaissance patrimoniale (38,0), taux de renouvellement (0,0).</li>
+<li>2 incoherence(s) a instruire avant utilisation des chiffres dans un livrable.</li>
+</ul>
+<h2>Points d&#x27;attention</h2>
+<ul>
+<li><span class="bloquant">Point bloquant</span> — Rendement de 58,7 % inferieur au rendement seuil de 66,0 % (ILC estime a 4,9 m3/km/j) : un plan d&#x27;actions de reduction des pertes est attendu au titre du decret 2012-97</li>
+<li><span class="a_verifier">A verifier</span> — L&#x27;indice lineaire des volumes non comptes (1,9) est inferieur a l&#x27;indice lineaire de pertes (2,7), ce qui est impossible par construction</li>
+<li><span class="a_verifier">A verifier</span> — Indice de connaissance et de gestion patrimoniale a 38 points (seuil d&#x27;alerte retenu : 40) : descriptif detaille des reseaux probablement incomplet</li>
+</ul>
+<h2>Indicateurs extraits</h2>
+<table>
+<tr><th>Code</th><th>Indicateur</th><th>Valeur</th><th>Unite</th><th>Page</th></tr>
+<tr><td>D101.0</td><td>Estimation du nombre d&#x27;habitants desservis</td><td class="num">3 240</td><td>hab</td><td class="num">1</td></tr>
+<tr><td>D102.0</td><td>Prix TTC du service au m3 pour 120 m3 (eau potable)</td><td class="num">1,92</td><td>EUR/m3</td><td class="num">1</td></tr>
+<tr><td>D151.0</td><td>Delai maximal d&#x27;ouverture des branchements</td><td class="num">10</td><td>jours ouvrables</td><td class="num">1</td></tr>
+<tr><td>LIN.RESEAU</td><td>Longueur du reseau de desserte hors branchements</td><td class="num">88,40</td><td>km</td><td class="num">1</td></tr>
+<tr><td>P101.1</td><td>Taux de conformite microbiologique</td><td class="num">94,1</td><td>%</td><td class="num">1</td></tr>
+<tr><td>P102.1</td><td>Taux de conformite physico-chimique</td><td class="num">100,0</td><td>%</td><td class="num">1</td></tr>
+<tr><td>P103.2B</td><td>Indice de connaissance et de gestion patrimoniale des reseaux</td><td class="num">38</td><td>points</td><td class="num">1</td></tr>
+<tr><td>P104.3</td><td>Rendement du reseau de distribution</td><td class="num">58,7</td><td>%</td><td class="num">1</td></tr>
+<tr><td>P105.3</td><td>Indice lineaire des volumes non comptes</td><td class="num">1,9</td><td>m3/km/j</td><td class="num">1</td></tr>
+<tr><td>P106.3</td><td>Indice lineaire de pertes en reseau</td><td class="num">2,7</td><td>m3/km/j</td><td class="num">1</td></tr>
+<tr><td>P107.2</td><td>Taux moyen de renouvellement des reseaux d&#x27;eau potable</td><td class="num">0,0</td><td>%</td><td class="num">1</td></tr>
+<tr><td>P109.0</td><td>Montant des abandons de creances et versements a un fonds de solidarite</td><td class="num">0,0000</td><td>EUR/m3</td><td class="num">1</td></tr>
+<tr><td>VP.056</td><td>Volume mis en distribution</td><td class="num">268 000</td><td>m3/an</td><td class="num">1</td></tr>
+<tr><td>VP.077</td><td>Volume consomme autorise</td><td class="num">157 316</td><td>m3/an</td><td class="num">1</td></tr>
+</table>
+<p class="meta">5 indicateur(s) non trouve(s) dans le rapport : D204.0, P205.3, P206.3, P254.3, P202.2B.</p>
+<h2>Positionnement (14 services comparables)</h2>
+<table>
+<tr><th>Indicateur</th><th>Service</th><th>Mediane des pairs</th><th>Percentile</th><th>Lecture</th></tr>
+<tr><td>Rendement du reseau</td><td class="num">58,7</td><td class="num">81,7</td><td class="num">0</td><td>nettement moins favorable que les services comparables</td></tr>
+<tr><td>Taux de renouvellement</td><td class="num">0,0</td><td class="num">0,6</td><td class="num">0</td><td>nettement moins favorable que les services comparables</td></tr>
+<tr><td>Conformite microbiologique</td><td class="num">94,1</td><td class="num">99,4</td><td class="num">0</td><td>nettement moins favorable que les services comparables</td></tr>
+<tr><td>Connaissance patrimoniale</td><td class="num">38,0</td><td class="num">68,5</td><td class="num">7</td><td>nettement moins favorable que les services comparables</td></tr>
+<tr><td>Prix du m3 d&#x27;eau potable</td><td class="num">1,9</td><td class="num">2,1</td><td class="num">64</td><td>un peu plus favorable que la mediane</td></tr>
+<tr><td>Indice lineaire de pertes</td><td class="num">2,7</td><td class="num">4,5</td><td class="num">71</td><td>un peu plus favorable que la mediane</td></tr>
+</table>
+<h2>Controles passes</h2>
+<ul>
+<li>Rendement declare 58,7 % coherent avec les volumes (recalcul : 58,7 %, ecart 0,0 pt)</li>
+</ul>
+<h2>Questions a instruire avec le service</h2>
+<ul>
+<li>Un plan d&#x27;actions de reduction des pertes a-t-il ete adopte, et avec quel calendrier de travaux et quel budget associe ?</li>
+<li>Le descriptif detaille des reseaux existe-t-il, et quand a-t-il ete mis a jour (plans, materiaux, annees de pose) ?</li>
+<li>Quel est le rythme de renouvellement programme au regard de l&#x27;age du parc de canalisations, et sa trajectoire de financement ?</li>
+</ul>
+</body>
+</html>

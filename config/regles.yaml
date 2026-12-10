@@ -1,0 +1,30 @@
+# Seuils relevant d'un choix de cabinet, et non du texte reglementaire.
+# Les seuils fixes par le decret n° 2012-97 sont dans src/rpqs_ia/validation.py,
+# commentes et sources.
+
+coherence:
+  # Ecart tolere entre le rendement declare et le rendement recalcule a partir
+  # des volumes, en points de pourcentage.
+  tolerance_rendement_pts: 2.0
+  # Ecart relatif tolere entre la valeur du rapport et celle declaree a SISPEA.
+  tolerance_sispea_relative: 0.02
+
+alertes:
+  # Indice de connaissance et de gestion patrimoniale en dessous duquel on
+  # considere que le descriptif detaille des reseaux est probablement incomplet.
+  icgp_plancher: 40
+  # Rendement en dessous duquel une alerte est levee quel que soit le seuil
+  # reglementaire applicable.
+  rendement_alerte: 65.0
+
+benchmark:
+  # Un service est comparable si sa population desservie est dans un rapport de
+  # 1 a ce facteur avec celle du service etudie.
+  facteur_taille: 2.5
+  # Effectif minimal de pairs ; en dessous, le critere de mode de gestion est
+  # relache, puis la fourchette de taille est elargie.
+  effectif_minimal: 12
+
+extraction:
+  # Nombre de pages envoyees au modele par appel.
+  pages_par_lot: 4
