@@ -89,6 +89,10 @@ le défaut le plus coûteux), part des citations effectivement retrouvées dans 
 source, et latence.
 
 ```bash
+# en local, via Ollama
+python eval/run_eval.py --backends regles ollama:ministral-3:8b
+
+# ou via OpenRouter, sans GPU
 python eval/run_eval.py --backends regles openrouter:mistralai/ministral-8b-2512 \
     openrouter:openai/gpt-oss-20b openrouter:qwen/qwen3-30b-a3b-instruct-2507
 ```
@@ -97,17 +101,18 @@ python eval/run_eval.py --backends regles openrouter:mistralai/ministral-8b-2512
 
 | Moteur | Rappel | Précision | F1 | Erreurs | Inventions | Citations vérifiées | s/doc |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Ministral 8B (Mistral) | 100 % | 100 % | 100 % | 0 | 0 | 100 % | 10,5 |
+| Ministral 8B (Mistral), via API | 100 % | 100 % | 100 % | 0 | 0 | 100 % | 10,5 |
+| Ministral 3 8B, **en local** (Ollama, RTX 4060 8 Go) | 98,9 % | 98,9 % | 98,9 % | 1 | 0 | 100 % | 53,3 |
 | gpt-oss-20b | 93,2 % | 100 % | 96,5 % | 0 | 0 | 100 % | 13,0 |
 | Qwen3 30B-A3B Instruct | 100 % | 87,1 % | 93,1 % | 0 | **13** | 88 % | 23,4 |
 | `regles` (sans LLM) | 81,8 % | 80,0 % | 80,9 % | 16 | 2 | 100 % | 0,0 |
 
-Les trois modèles sont open source et peuvent tourner en local (Ollama, vLLM) ; ils ont
-été appelés ici via OpenRouter faute de GPU. Ce qu'il faut en retenir :
+Tous ces modèles sont open source. Ministral 8B a été mesuré deux fois : en local sur une
+carte grand public, et via OpenRouter pour comparer. Ce qu'il faut en retenir :
 
 - **La référence sans IA est la barre à franchir.** Les expressions régulières tiennent
   sur les rapports bien formés et décrochent sur le texte courant, où elles confondent des
-  indicateurs voisins (16 valeurs fausses). Les trois modèles la dépassent nettement.
+  indicateurs voisins (16 valeurs fausses). Tous les modèles la dépassent nettement.
 - **Le plus gros modèle n'est pas le meilleur.** Qwen3 30B retrouve tout, mais il remplit
   13 indicateurs absents du rapport, souvent avec la valeur 0, malgré la consigne
   explicite de les omettre. Dans un livrable, une valeur inventée coûte plus cher qu'une
@@ -116,13 +121,20 @@ Les trois modèles sont open source et peuvent tourner en local (Ollama, vLLM) ;
   toutes d'un même rapport. C'est un modèle à raisonnement : avec un budget de sortie de
   2 000 tokens, il était coupé avant d'écrire sa réponse ; le budget est passé à 8 000
   (`extract.MAX_TOKENS_SORTIE`).
+- **Le local tient la comparaison.** La version quantifiée servie par Ollama sur une carte
+  de 8 Go perd une valeur sur 88 face au modèle non quantifié appelé par API, sans jamais
+  rien inventer. Son unique erreur est une troncature (1,1 au lieu de 1,14 pour le taux de
+  renouvellement), pas une confusion d'indicateur. Le prix à payer est la vitesse : 53 s
+  par rapport contre 10,5 s par API. Pour un traitement par lots lancé en arrière-plan, le
+  calcul penche vers le local, qui est gratuit et garde les documents sur le poste.
 - **Les contrôles vérifient aussi l'extraction.** Sur un des rapports, la valeur
   inventée par les règles pour l'indice linéaire des volumes non comptés est **rattrapée
   par le contrôle de cohérence**, qui la déclare impossible par construction.
 
 Ces chiffres valent pour un corpus synthétique de six rapports (voir les limites) : ils
 classent les moteurs entre eux, ils ne prédisent pas le taux de réussite sur de vrais
-RPQS, plus hétérogènes. Le détail des écarts est dans `eval/results/`.
+RPQS, plus hétérogènes. Relancer l'évaluation écrit le détail de chaque écart, ligne par
+ligne, dans `eval/results/erreurs.csv`.
 
 Deux exemples de sorties sont dans [`docs/exemples/`](docs/exemples/).
 
